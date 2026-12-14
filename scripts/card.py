@@ -115,10 +115,8 @@ def gather(token):
     user = api(f"/users/{LOGIN}", token)
     repos = api(f"/users/{LOGIN}/repos?per_page=100&type=owner&sort=updated", token)
 
-    stars = 0
     languages = {}
     for repo in repos:
-        stars += repo.get("stargazers_count", 0)
         try:
             langs = api(f"/repos/{LOGIN}/{repo['name']}/languages", token)
         except urllib.error.URLError:
@@ -153,7 +151,6 @@ def gather(token):
         "login": user.get("login") or LOGIN,
         "repos": user.get("public_repos"),
         "followers": user.get("followers"),
-        "stars": stars,
         "languages": top_langs,
         "top_repos": top_repos,
         "avatar": avatar,
@@ -239,17 +236,15 @@ def build(d):
     a(f'<text x="254" y="298" font-family="{FONT}" font-size="21" font-weight="500" '
       f'fill="{MUTED}">{esc(TAGLINE)}</text>')
 
-    # Stars
-    if d["stars"] is not None:
-        a(f'<text x="1128" y="234" text-anchor="end" font-family="{FONT}" '
-          f'font-size="96" font-weight="800" letter-spacing="-1" fill="{ACCENT}" '
-          f'fill-opacity="0.55" filter="url(#blur)">{num(d["stars"])}</text>')
-        a(f'<text x="1128" y="234" text-anchor="end" font-family="{FONT}" '
-          f'font-size="96" font-weight="800" letter-spacing="-1" fill="{ACCENT}">'
-          f'{num(d["stars"])}</text>')
-        a(f'<text x="1128" y="268" text-anchor="end" font-family="{FONT}" '
-          f'font-size="13" font-weight="600" letter-spacing="3.4" fill="{ACCENT}" '
-          f'fill-opacity="0.78">TOTAL STARS</text>')
+    # The mark Joey asked for: a literal "xD" where a star count would go.
+    a(f'<text x="1128" y="234" text-anchor="end" font-family="{FONT}" '
+      f'font-size="96" font-weight="800" letter-spacing="-1" fill="{ACCENT}" '
+      f'fill-opacity="0.55" filter="url(#blur)">xD</text>')
+    a(f'<text x="1128" y="234" text-anchor="end" font-family="{FONT}" '
+      f'font-size="96" font-weight="800" letter-spacing="-1" fill="{ACCENT}">xD</text>')
+    a(f'<text x="1128" y="268" text-anchor="end" font-family="{FONT}" '
+      f'font-size="13" font-weight="600" letter-spacing="3.4" fill="{ACCENT}" '
+      f'fill-opacity="0.78">TOTAL STARS</text>')
 
     # Language chips
     x = 84
