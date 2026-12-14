@@ -263,15 +263,14 @@ def build(d):
         x += w + 14
 
     # Contribution activity
+    # Only the calendar total is used: commit counts and streaks are reported
+    # differently depending on who is asking (the workflow's bot token cannot
+    # see private work), and a card must not print a number it cannot stand by.
     act = d["activity"]
     if act and act.get("total") is not None:
-        parts = [f'{num(act["total"])} contributions in the last year']
-        if act.get("commits"):
-            parts.append(f'{num(act["commits"])} commits')
-        if (act.get("streak") or 0) > 1:
-            parts.append(f'{act["streak"]}-day streak')
         a(f'<text x="84" y="474" font-family="{FONT}" font-size="17" font-weight="500" '
-          f'fill="{MUTED}" fill-opacity="0.72">{esc("  ·  ".join(parts))}</text>')
+          f'fill="{MUTED}" fill-opacity="0.72">'
+          f'{num(act["total"])} contributions in the last year</text>')
 
     # Footer
     if d["repos"] is not None:
