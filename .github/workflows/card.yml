@@ -1,11 +1,11 @@
-name: Update card
+name: Update profile card
 
 on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
 
-# The workflow's own token needs write access to commit card.svg back.
+# The job commits the regenerated SVGs back to the repo.
 permissions:
   contents: write
 
@@ -23,19 +23,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate card.svg
+      - name: Generate Seal Ink SVGs + README
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/card.py
+        run: python3 scripts/generate.py
 
-      - name: Commit if the card changed
+      - name: Commit if anything changed
         run: |
-          if git diff --quiet -- card.svg; then
-            echo "card.svg is unchanged, nothing to commit"
+          if git diff --quiet -- assets README.md; then
+            echo "assets and README are unchanged, nothing to commit"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add card.svg
-          git commit -m "chore: refresh card.svg"
+          git add assets README.md
+          git commit -m "chore: refresh Seal Ink card"
           git push
